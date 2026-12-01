@@ -3,15 +3,16 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Android;
 using UnityEditor.XR.Management;
 using UnityEngine.XR.Management;
 
-// Le build Windows attend le choix du joueur ; Play dans l'éditeur garde son fonctionnement habituel.
 [InitializeOnLoad]
-internal sealed class WindowsVRBuildSettings : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+internal sealed class WindowsVRBuildSettings : IPreprocessBuildWithReport, IPostprocessBuildWithReport, IPostGenerateGradleAndroidProject
 {
     private const string RestoreKey = "FruitNinja.WindowsVR.RestoreAutomaticStartup";
     private const string ValueKey = "FruitNinja.WindowsVR.AutomaticStartup";
+    private const string TargetKey = "FruitNinja.VR.BuildTarget";
     public int callbackOrder => -1000;
 
     static WindowsVRBuildSettings()
@@ -21,9 +22,11 @@ internal sealed class WindowsVRBuildSettings : IPreprocessBuildWithReport, IPost
 
     public void OnPreprocessBuild(BuildReport report)
     {
-        if (report.summary.platform != BuildTarget.StandaloneWindows64) return;
+        if (report.summary.platform != BuildTarget.StandaloneWindows64 &&
+            !(report.summary.platform == BuildTarget.Android && AndroidSimulationBuild.IsBuilding)) return;
+        SessionState.SetInt(TargetKey, (int)BuildPipeline.GetBuildTargetGroup(report.summary.platform));
         var settings = Settings;
-        if (settings == null) throw new BuildFailedException("La configuration XR Windows est manquante.");
+        if (settings == null) throw new BuildFailedException("La configuration XR du build est manquante.");
         SessionState.SetBool(ValueKey, settings.InitManagerOnStart);
         SessionState.SetBool(RestoreKey, true);
         settings.InitManagerOnStart = false;
@@ -35,17 +38,28 @@ internal sealed class WindowsVRBuildSettings : IPreprocessBuildWithReport, IPost
     {
         if (report.summary.platform == BuildTarget.StandaloneWindows64)
         {
-            // OpenXR doit aussi attendre le menu du côté natif, avant le chargement des scripts.
             string bootConfig = Path.Combine(Path.GetDirectoryName(report.summary.outputPath),
                 Path.GetFileNameWithoutExtension(report.summary.outputPath) + "_Data", "boot.config");
-            File.WriteAllLines(bootConfig, File.ReadAllLines(bootConfig)
-                .Where(line => !line.StartsWith("xrsdk-pre-init-library=")));
+            StripNativePreinit(bootConfig);
         }
         Restore();
     }
 
+    public void OnPostGenerateGradleAndroidProject(string path)
+    {
+        if (AndroidSimulationBuild.IsBuilding)
+            StripNativePreinit(Path.Combine(path, "src", "main", "assets", "bin", "Data", "boot.config"));
+    }
+
+    private static void StripNativePreinit(string path)
+    {
+        if (!File.Exists(path)) throw new BuildFailedException("boot.config absent : " + path);
+        File.WriteAllLines(path, File.ReadAllLines(path).Where(line => !line.StartsWith("xrsdk-pre-init-library=")));
+    }
+
     private static XRGeneralSettings Settings =>
-        XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(BuildTargetGroup.Standalone);
+        XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(
+            (BuildTargetGroup)SessionState.GetInt(TargetKey, (int)BuildTargetGroup.Standalone));
 
     private static void RestoreAfterFailedBuild()
     {

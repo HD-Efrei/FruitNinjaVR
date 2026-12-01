@@ -51,7 +51,6 @@ public class VFXPreviewButton : MonoBehaviour
             }
             else
             {
-                // Les petites pieces hors du plan de coupe (meche, sommet) tombent aussi.
                 var part = new GameObject("Morceau VFX");
                 part.transform.SetPositionAndRotation(mesh.transform.position, mesh.transform.rotation);
                 part.transform.localScale = mesh.transform.lossyScale;

@@ -44,7 +44,6 @@ public class DifficultyChoice : MonoBehaviour
         if (label != null)
         {
             originalTextStyle = label.fontStyle;
-            // Une instance propre à ce texte évite de surligner les autres choix.
             textMaterial = label.fontMaterial;
             originalTextOutlineWidth = label.outlineWidth;
             originalTextOutlineColor = label.outlineColor;
@@ -54,7 +53,6 @@ public class DifficultyChoice : MonoBehaviour
         var renderers = new List<Renderer>();
         foreach (var renderer in GetComponentsInChildren<Renderer>(true))
         {
-            // Le texte reste visible pendant l'animation de coupe.
             if (renderer.GetComponent<TMP_Text>() == null)
                 renderers.Add(renderer);
         }
@@ -74,7 +72,6 @@ public class DifficultyChoice : MonoBehaviour
 
     private void Start()
     {
-        // Normal est le choix initial au lancement de la scène.
         if (difficulty == Difficulty.Normal)
             ApplySelection();
     }
@@ -93,7 +90,6 @@ public class DifficultyChoice : MonoBehaviour
         CurrentDifficulty = difficulty;
         if (spawner != null)
         {
-            // Le délai aléatoire reste positif pour chaque difficulté.
             spawner.spawnInterval = Mathf.Max(spawnInterval, spawner.minRandomDelay + 0.05f);
             spawner.launchForce = launchForce;
         }
@@ -107,7 +103,6 @@ public class DifficultyChoice : MonoBehaviour
         isSelected = selected;
         if (label != null)
         {
-            // Chaque difficulté garde sa couleur, même lorsqu'elle est choisie.
             label.color = difficulty == Difficulty.Facile
                 ? new Color(0.2f, 1f, 0.3f)
                 : difficulty == Difficulty.Normal
@@ -140,7 +135,6 @@ public class DifficultyChoice : MonoBehaviour
             if (!source.enabled || filter == null || filter.sharedMesh == null)
                 continue;
 
-            // Une coque sans collider dessine le contour sans modifier le fruit.
             var outlineObject = new GameObject("Selection Outline");
             outlineObject.transform.SetParent(source.transform, false);
             outlineObject.layer = 2; // Ignore Raycast

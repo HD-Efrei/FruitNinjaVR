@@ -89,7 +89,6 @@ public class SlideObject : MonoBehaviour
 
         GameManager gm = gameManager != null ? gameManager.GetComponent<GameManager>() : null;
 
-        // Un choix du menu se coupe sans gagner de point ni lancer la partie.
         DifficultyChoice choice = target.GetComponentInParent<DifficultyChoice>();
         if (choice != null)
         {

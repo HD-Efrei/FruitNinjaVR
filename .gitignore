@@ -9,9 +9,21 @@
 /[Bb]uild/
 /[Bb]uilds/
 /Build_Windows/
+/Build_Quest/
+/Comparaison builds/Resultats/
+/Comparaison builds/Exemple/
+/Comparaison builds/VoirExemple.cmd
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
+
+# Local notes, reports and test evidence
+/Prive/
+/Docs/
+
+# Unity recovery copies; keep the actual scenes in Assets/Scenes
+/Assets/_Recovery/
+/Assets/_Recovery.meta
 
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
@@ -38,6 +50,7 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -59,11 +72,16 @@ ExportedObj/
 sysinfo.txt
 
 # Builds
+/*.zip
 *.apk
 *.aab
 *.unitypackage
 *.unitypackage.meta
 *.app
+
+# Local Android signing keys
+*.keystore
+*.jks
 
 # Crashlytics generated file
 crashlytics-build.properties

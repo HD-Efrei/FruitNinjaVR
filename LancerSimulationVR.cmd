@@ -1,20 +1,15 @@
 @echo off
 setlocal
-set "MetaRuntime=%LOCALAPPDATA%\MetaXRSimulator-Compatibility\78.1"
-set "Game=%~dp0Build_Windows\My project.exe"
+set "Game=%~dp0Builds\Distribution\Windows\FruitNinjaVR.exe"
+if exist "%~dp0Windows\FruitNinjaVR.exe" set "Game=%~dp0Windows\FruitNinjaVR.exe"
 
-if not exist "%MetaRuntime%\meta_openxr_simulator.json" (
-    echo Le runtime Meta XR compatible 78.1 n'est pas installe sur cet ordinateur.
-    pause
-    exit /b 1
-)
 if not exist "%Game%" (
-    echo Build introuvable : %Game%
-    pause
-    exit /b 1
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0GenererLivrables.ps1" -Cible Windows
+    if errorlevel 1 (
+        pause
+        exit /b 1
+    )
 )
 
-set "XR_RUNTIME_JSON=%MetaRuntime%\meta_openxr_simulator.json"
-set "META_XRSIM_CONFIG_JSON=%MetaRuntime%\config\sim_core_configuration_compat.json"
-start "" "%Game%" --fruitninja-vr=meta -screen-fullscreen 0
+start "" "%Game%" --fruitninja-vr=keyboard -screen-fullscreen 0
 endlocal

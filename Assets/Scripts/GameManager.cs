@@ -119,7 +119,6 @@ public class GameManager : MonoBehaviour
 
         foreach (var rb in FindObjectsByType<Rigidbody>())
         {
-            // Les objets du menu ne sont pas des fruits de la partie.
             if (difficultyMenu != null && rb.transform.IsChildOf(difficultyMenu.transform))
                 continue;
 
@@ -217,7 +216,6 @@ public class GameManager : MonoBehaviour
 
         foreach (var rb in FindObjectsByType<Rigidbody>())
         {
-            // Les objets du menu ne sont pas des fruits de la partie.
             if (difficultyMenu != null && rb.transform.IsChildOf(difficultyMenu.transform))
                 continue;
 

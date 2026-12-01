@@ -231,7 +231,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.InteractionSimulator
         /// </summary>
         protected void Start()
         {
-            var simulator = Object.FindFirstObjectByType<XRInteractionSimulator>();
+            var simulator = Object.FindAnyObjectByType<XRInteractionSimulator>();
 
             if (simulator != null)
             {
