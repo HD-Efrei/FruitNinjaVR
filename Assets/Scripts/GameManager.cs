@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -22,6 +22,7 @@ public class GameManager : MonoBehaviour
     private int score = 0;
     private float timeRemaining;
     private Coroutine timerCoroutine;
+    private AddressableEffects effects;
 
     [Header("High Score UI")]
     public TextMeshProUGUI highScoreText;
@@ -29,6 +30,8 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        effects = AddressableEffects.ForScene(gameObject.scene);
+        effects.EnsureLoaded();
         if (startFruitPrefab == null)
         {
             startFruitPrefab = Resources.Load<GameObject>("StartFruit");
@@ -68,6 +71,8 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         if (gameStarted) return;
+        if (effects == null) effects = AddressableEffects.ForScene(gameObject.scene);
+        if (!effects.IsReady) { effects.EnsureLoaded(); return; }
         gameStarted = true;
 
         if (difficultyMenu != null)
@@ -80,7 +85,7 @@ public class GameManager : MonoBehaviour
         UpdateTimerUI();
 
         if (spawner != null)
-            spawner.StartSpawning();
+            spawner.StartSpawning(gameDuration);
 
         if (timerCoroutine != null)
             StopCoroutine(timerCoroutine);
@@ -126,7 +131,7 @@ public class GameManager : MonoBehaviour
                 (rb.gameObject.layer == sliceableLayer &&
                  !rb.CompareTag("StartButton")))
             {
-                Destroy(rb.gameObject);
+                ReusableProjectile.ReturnOrDestroy(rb.gameObject);
             }
         }
 
@@ -223,7 +228,7 @@ public class GameManager : MonoBehaviour
                 !rb.CompareTag("Bomb") &&
                 !rb.CompareTag("StartButton"))
             {
-                Destroy(rb.gameObject);
+                ReusableProjectile.ReturnOrDestroy(rb.gameObject);
             }
         }
     }

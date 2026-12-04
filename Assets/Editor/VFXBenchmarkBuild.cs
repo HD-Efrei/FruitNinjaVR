@@ -49,8 +49,10 @@ internal static class VFXBenchmarkBuild
     {
         bool previousStats = PlayerSettings.enableFrameTimingStats;
         var previousTarget = (BuildTarget)SessionState.GetInt(TargetKey, (int)BuildTarget.StandaloneWindows64);
+        bool previousVariants = EffectAddressablesBuild.IncludeBothVariants;
         try
         {
+            EffectAddressablesBuild.IncludeBothVariants = true;
             CreateScene();
             PlayerSettings.enableFrameTimingStats = false;
             string output = Path.GetFullPath("Builds/ComparaisonVFX/FruitNinjaVFXComparison.exe");
@@ -66,6 +68,8 @@ internal static class VFXBenchmarkBuild
         }
         finally
         {
+            EffectAddressablesBuild.IncludeBothVariants = previousVariants;
+            EffectAddressablesBuild.Configure(EditorUserBuildSettings.activeBuildTarget);
             PlayerSettings.enableFrameTimingStats = previousStats;
             AssetDatabase.SaveAssets();
             if (previousTarget != BuildTarget.StandaloneWindows64)
@@ -83,11 +87,11 @@ internal static class VFXBenchmarkBuild
         {
             var host = new GameObject("Comparaison VFX");
             var benchmark = host.AddComponent<VFXBenchmark>();
-            benchmark.fruitPCVR = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/PCVR/FruitJuiceFX_PCVR.prefab");
-            benchmark.fruitQuest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Quest/FruitJuiceFX_Quest.prefab");
-            benchmark.explosionPCVR = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/PCVR/Explosion_PCVR.prefab");
-            benchmark.explosionQuest = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Quest/Explosion_Quest.prefab");
-            var prefabs = new[] { benchmark.fruitPCVR, benchmark.fruitQuest, benchmark.explosionPCVR, benchmark.explosionQuest };
+            var prefabs = new[] {
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/PCVR/FruitJuiceFX_PCVR.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Quest/FruitJuiceFX_Quest.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/PCVR/Explosion_PCVR.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/VFX/Quest/Explosion_Quest.prefab") };
             if (prefabs.Any(p => p == null)) throw new Exception("Un des quatre prefabs VFX est absent.");
             var paths = AssetDatabase.GetDependencies(prefabs.Select(AssetDatabase.GetAssetPath).ToArray(), true)
                 .Where(p => p.StartsWith("Assets/") && File.Exists(p)).OrderBy(p => p).ToArray();

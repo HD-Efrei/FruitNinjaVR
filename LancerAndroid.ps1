@@ -52,7 +52,7 @@ if ($Quest) {
         $DeviceSerial=Find-AvdSerial
         if(-not $DeviceSerial){
             Write-Host "Demarrage de l'emulateur $AvdName..."
-            Start-Process -FilePath $emulator -ArgumentList @('-avd', $AvdName, '-gpu', 'host', '-feature', '-Vulkan', '-no-snapshot', '-no-boot-anim', '-skin', '1280x720') -WindowStyle Normal | Out-Null
+            Start-Process -FilePath $emulator -ArgumentList @('-avd', $AvdName, '-gpu', 'host', '-feature', '-Vulkan', '-no-snapshot', '-no-boot-anim', '-cores', ([string][Math]::Min(4, [Environment]::ProcessorCount)), '-skin', '1280x720') -WindowStyle Normal | Out-Null
             $deadline = [DateTime]::UtcNow.AddMinutes(3)
             do {
                 Start-Sleep -Seconds 2

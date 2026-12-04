@@ -5,25 +5,26 @@ using UnityEngine;
 
 public class VFXPreviewButton : MonoBehaviour
 {
-    public ParticleSystem effectPrefab;
-    public ParticleSystem effectPrefabQuest;
     public Transform spawnPoint;
     public Transform visual;
-    [Min(0.1f)] public float effectLifetime = 5f;
     [Min(0.1f)] public float respawnDelay = 1f;
+    public PreviewScoreCounter scoreCounter;
+    public ReusableProjectile.ProjectileKind projectileKind;
 
     public bool IsCutting { get; private set; }
+    private AddressableEffects effects;
 
     private void Start()
     {
-#if UNITY_ANDROID
-        effectPrefab = effectPrefabQuest;
-#endif
+        effects = AddressableEffects.ForScene(gameObject.scene);
+        effects.EnsureLoaded();
     }
 
     public void Cut(Vector3 contactPoint, Material cutMaterial)
     {
         if (IsCutting || visual == null) return;
+        if (effects == null) effects = AddressableEffects.ForScene(gameObject.scene);
+        if (!effects.IsReady) { effects.EnsureLoaded(); return; }
 
         MeshFilter[] meshes = visual.GetComponentsInChildren<MeshFilter>();
         if (meshes.Length == 0) return;
@@ -43,6 +44,7 @@ public class VFXPreviewButton : MonoBehaviour
                     hull.CreateLowerHull(mesh.gameObject, cutMaterial) })
                 {
                     if (piece == null) continue;
+                    SliceFragment.Track(piece);
                     piece.transform.SetPositionAndRotation(mesh.transform.position, mesh.transform.rotation);
                     piece.transform.localScale = mesh.transform.lossyScale;
                     pieces.Add(piece);
@@ -67,6 +69,7 @@ public class VFXPreviewButton : MonoBehaviour
         }
 
         IsCutting = true;
+        if (scoreCounter != null) scoreCounter.RegisterCut(projectileKind);
         visual.gameObject.SetActive(false);
         foreach (var piece in pieces)
         {
@@ -80,13 +83,10 @@ public class VFXPreviewButton : MonoBehaviour
         }
 
         Transform point = spawnPoint != null ? spawnPoint : transform;
-        if (effectPrefab != null)
-        {
-            ParticleSystem effect = Instantiate(effectPrefab,
-                spawnPoint != null ? point.position : contactPoint, point.rotation);
-            effect.Play(true);
-            Destroy(effect.gameObject, effectLifetime);
-        }
+        Vector3 position = spawnPoint != null ? point.position : contactPoint;
+        if (projectileKind == ReusableProjectile.ProjectileKind.Bomb)
+            effects.PlayExplosion(position, point.rotation);
+        else effects.PlayFruit(position, point.rotation, EffectPool.ReadColor(meshes[0].GetComponent<Renderer>()));
         StartCoroutine(Reappear());
     }
 

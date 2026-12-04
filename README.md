@@ -14,6 +14,8 @@ Les builds absents sont generes automatiquement. Fermer le projet dans Unity pen
 
 Android Studio et Meta XR Simulator ne sont pas necessaires. Le premier lancement Android prepare les composants manquants dans le profil utilisateur : Internet, plusieurs Go de disque et acceptation des licences Google sont necessaires. La virtualisation et Windows Hypervisor Platform doivent etre disponibles.
 
+Le lancement interactif de l'emulateur utilise jusqu'a quatre coeurs logiques du PC. Les profils de ressources du comparateur sont regles separement.
+
 Pour le Quest, activer le mode developpeur et autoriser le debogage USB. Le mode PCVR necessite un PC compatible et le runtime OpenXR du casque. La simulation ne remplace pas une validation sur casque reel.
 
 ## Ouvrir dans Unity
@@ -30,6 +32,14 @@ Dans **Tools > Simulation VR**, choisir **Clavier Unity** ou **Casque reel**, pu
 - **Echap / F1** : ouvrir les parametres dans les builds. Sur Quest, utiliser le bouton Menu de la manette gauche.
 
 Couper le fruit Start pour demarrer, les fruits pour marquer et eviter les bombes.
+
+## Effets Addressables
+
+Le package Addressables **5.0.0** est configure avec les groupes `FX_PCVR` et `FX_Quest`, contenant les variantes du jus de fruit et de l'explosion. Le jeu charge leurs prefabs avant de preparer les pools : `FX/PCVR/FruitJuice` et `FX/PCVR/Explosion` sur Windows, `FX/Quest/FruitJuice` et `FX/Quest/Explosion` sur Android.
+
+Dans l'editeur, le mode Addressables **Use Asset Database** permet de jouer sans generer les bundles. Les builds generent automatiquement le contenu local de leur plateforme. **Tools > Addressables** permet aussi de configurer les groupes et de generer ce contenu separement. Le build special de comparaison VFX contient les deux variantes.
+
+Les ressources restent chargees entre les parties. Elles sont liberees a la sortie de la scene, apres la destruction des clones actifs et inactifs. Si le chargement echoue, un message propose de reessayer ; les coupes attendent que les effets soient disponibles.
 
 ## Comparer et generer les builds
 

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using EzySlice;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,21 +13,16 @@ public class SlideObject : MonoBehaviour
     public float cutForce = 2000f;
 
 
-    public GameObject explosionVFX;
     public AudioClip fruitCutSound;
     public AudioClip bombExplosionSound;
-    public GameObject fruitJuiceFXPrefab;
 
 
     public string bombTag = "Bomb";
     public string startButtonTag = "StartButton";
     public GameObject gameManager;
 
-    [Header("Variantes Quest")]
-    public GameObject explosionVFXQuest;
-    public GameObject fruitJuiceFXPrefabQuest;
-
     private AudioSource audioSource;
+    private AddressableEffects effects;
 
     // Liste des objets deja coupes recemment
     private HashSet<GameObject> recentlySliced = new HashSet<GameObject>();
@@ -35,11 +30,9 @@ public class SlideObject : MonoBehaviour
 
     private void Start()
     {
-#if UNITY_ANDROID
-        explosionVFX = explosionVFXQuest;
-        fruitJuiceFXPrefab = fruitJuiceFXPrefabQuest;
-#endif
         audioSource = gameObject.AddComponent<AudioSource>();
+        effects = AddressableEffects.ForScene(gameObject.scene);
+        effects.EnsureLoaded();
 
         if (gameManager == null)
         {
@@ -51,9 +44,15 @@ public class SlideObject : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (Physics.Linecast(startSlicePoint.position, endSlicePoint.position, out RaycastHit hit, sliceableLayer))
+        if (Physics.Linecast(startSlicePoint.position, endSlicePoint.position, out RaycastHit hit,
+            sliceableLayer, QueryTriggerInteraction.Collide))
         {
             GameObject target = hit.collider.gameObject;
+            if (target.GetComponentInParent<ReusableProjectile>() != null)
+            {
+                SliceObject(target, hit.point);
+                return;
+            }
             if (!recentlySliced.Contains(target))
             {
                 StartCoroutine(RegisterSliceCooldown(target)); // Marque cet objet comme "deja coupe" pendant un court delai
@@ -78,7 +77,19 @@ public class SlideObject : MonoBehaviour
     {
 
         
-        if (target == null) return;
+        if (target == null || !target.activeInHierarchy) return;
+        if (effects == null) effects = AddressableEffects.ForScene(gameObject.scene);
+        if (!effects.IsReady) { effects.EnsureLoaded(); return; }
+
+        ReusableProjectile projectile = target.GetComponentInParent<ReusableProjectile>();
+        if (projectile != null)
+        {
+            if (!projectile.InUse || projectile.IsResolved) return;
+            target = projectile.gameObject;
+        }
+
+        PreviewScoreCounter previewScore = target.GetComponentInParent<PreviewScoreCounter>();
+        if (previewScore != null && previewScore.TryReset(target)) return;
 
         VFXPreviewButton previewButton = target.GetComponentInParent<VFXPreviewButton>();
         if (previewButton != null)
@@ -114,8 +125,7 @@ public class SlideObject : MonoBehaviour
             if (gm != null)
                 gm.StartGame();
 
-            if (explosionVFX != null)
-                Instantiate(explosionVFX, target.transform.position, Quaternion.identity);
+            effects.PlayExplosion(target.transform.position, Quaternion.identity);
 
             PlaySound(fruitCutSound);
             Destroy(target);
@@ -125,24 +135,25 @@ public class SlideObject : MonoBehaviour
         // Bombe
         if (target.CompareTag(bombTag))
         {
+            if (projectile != null && !projectile.TryResolve()) return;
             PlaySound(bombExplosionSound);
 
-            if (explosionVFX != null)
-                Instantiate(explosionVFX, target.transform.position, Quaternion.identity);
+            effects.PlayExplosion(target.transform.position, Quaternion.identity);
 
             if (gm != null)
             {
-                gm.AddScore(-3);
+                gm.AddScore(projectile != null ? projectile.ScoreValue : -3);
                 gm.ResetFruitsOnBomb();
             }
 
-            Destroy(target);
+            ReusableProjectile.ReturnOrDestroy(target);
             return;
         }
 
         // Fruit normal
         SlicedHull hull = target.Slice(target.transform.position, Vector3.up, crossSectionMaterial);
         if (hull == null) return;
+        if (projectile != null && !projectile.TryResolve()) return;
 
         GameObject upperHull = hull.CreateUpperHull(target, crossSectionMaterial);
         GameObject lowerHull = hull.CreateLowerHull(target, crossSectionMaterial);
@@ -157,43 +168,21 @@ public class SlideObject : MonoBehaviour
         PlaySound(fruitCutSound);
 
         // Effet de jus de fruit
-        if (fruitJuiceFXPrefab != null)
-        {
-            GameObject fx = Instantiate(fruitJuiceFXPrefab, contactPoint, Quaternion.identity);
-            fx.transform.parent = null;
-
-            var ps = fx.GetComponent<ParticleSystem>();
-            if (ps != null)
-            {
-                var main = ps.main;
-
-                Renderer rend = target.GetComponent<Renderer>();
-                Material mat = rend != null ? rend.sharedMaterial : null;
-
-                if (mat != null)
-                {
-                    if (mat.HasProperty("_BaseColor"))
-                        main.startColor = mat.GetColor("_BaseColor");
-                    else if (mat.HasProperty("_Color"))
-                        main.startColor = mat.GetColor("_Color");
-                }
-                ps.Play();
-            }
-
-            Destroy(fx, 2f);
-        }
+        effects.PlayFruit(contactPoint, Quaternion.identity,
+            EffectPool.ReadColor(target.GetComponent<Renderer>()));
 
 
         if (gm != null)
-            gm.AddScore(1);
+            gm.AddScore(projectile != null ? projectile.ScoreValue : 1);
 
-        Destroy(target);
+        ReusableProjectile.ReturnOrDestroy(target);
     }
 
 
     private void AddPhysicsToSlice(GameObject slicedObject, Vector3 inheritedVelocity, Vector3 inheritedAngularVelocity, float lifetime = 8f)
     {
         if (slicedObject == null) return;
+        SliceFragment.Track(slicedObject);
 
         Rigidbody rb = slicedObject.AddComponent<Rigidbody>();
         SphereCollider sc = slicedObject.AddComponent<SphereCollider>();

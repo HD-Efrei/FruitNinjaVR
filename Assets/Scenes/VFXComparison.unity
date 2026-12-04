@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &2141097725
+--- !u!1 &745000564
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2141097727}
-  - component: {fileID: 2141097726}
+  - component: {fileID: 745000566}
+  - component: {fileID: 745000565}
   m_Layer: 0
   m_Name: Comparaison VFX
   m_TagString: Untagged
@@ -136,30 +136,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2141097726
+--- !u!114 &745000565
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2141097725}
+  m_GameObject: {fileID: 745000564}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86b6b8c376777f447b722ecd13a7b412, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VFXBenchmark
-  fruitPCVR: {fileID: 1135261503792340304, guid: d6a4dfcd75676464ab77a3bfd4e93a6e, type: 3}
-  fruitQuest: {fileID: 695924179894462117, guid: 88cfd3df73fd3ff4aa1859b01600d083, type: 3}
-  explosionPCVR: {fileID: 2027911402489373182, guid: edb12feb04a604342be761dfcb5d705c, type: 3}
-  explosionQuest: {fileID: 5221065567797415187, guid: ed455310f6fa0954281aff8189c3102e, type: 3}
   assetSignature: e323e99fba0d401dcf23ad1f0aafccd0da47ec7fee152c5e39493e6b76377e2a
---- !u!4 &2141097727
+--- !u!4 &745000566
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2141097725}
+  m_GameObject: {fileID: 745000564}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -172,4 +168,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 2141097727}
+  - {fileID: 745000566}

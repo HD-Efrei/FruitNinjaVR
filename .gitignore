@@ -20,6 +20,7 @@
 # Local notes, reports and test evidence
 /Prive/
 /Docs/
+/ServerData/
 
 # Unity recovery copies; keep the actual scenes in Assets/Scenes
 /Assets/_Recovery/
@@ -88,6 +89,10 @@ crashlytics-build.properties
 
 # Packed Addressables
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/Assets/AddressableAssetsData/Android.meta
+/Assets/AddressableAssetsData/Windows.meta
+/Assets/AddressableAssetsData/link.xml*
+/Assets/AddressableAssetsData/AddressableAssetGroupSortSettings.asset*
 
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta

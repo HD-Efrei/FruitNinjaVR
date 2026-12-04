@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: FX_PCVR
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: FX_PCVR
+  m_GUID: ccc3574dc6645674d9f6adbd088b3a93
+  m_SerializeEntries:
+  - m_GUID: d6a4dfcd75676464ab77a3bfd4e93a6e
+    m_Address: FX/PCVR/FruitJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - FX_PCVR
+    - FruitJuice
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: edb12feb04a604342be761dfcb5d705c
+    m_Address: FX/PCVR/Explosion
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Explosion
+    - FX_PCVR
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 5fefe4dc3100e234b83ec3848c23a790, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 050282a0e73a16f4eb7e160ccdfbddd0, type: 2}
+    - {fileID: 11400000, guid: 7e810adfe6bec354885281c1dc06b957, type: 2}
+    m_SchemaDisplayOrder:
+    - FX_PCVR_BundledAssetGroupSchema
+    - FX_PCVR_ContentUpdateGroupSchema
+  m_IncludeInBuild: 0
+  m_IncludeInBuildMigrated: 1

@@ -7,15 +7,16 @@ public class FruitRotation : MonoBehaviour
 
     private Rigidbody rb;
 
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody>();
+    }
 
-        // Si un Rigidbody existe, on lui applique une rotation aléatoire initiale
+    void OnEnable()
+    {
         if (rb != null)
         {
-            Vector3 randomTorque = Random.insideUnitSphere * (rotationSpeed * 0.1f);
-            rb.AddTorque(randomTorque, ForceMode.VelocityChange);
+            rb.angularVelocity = Random.onUnitSphere * (rotationSpeed * Mathf.Deg2Rad);
         }
     }
 

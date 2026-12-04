@@ -96,7 +96,7 @@ if($AvdName -notin $avds){
     $pathLine=Get-Content -LiteralPath $ini -Encoding UTF8 | Where-Object {$_ -match '^path='} | Select-Object -First 1
     if(-not $pathLine){throw 'Chemin du nouvel appareil virtuel introuvable.'}
     $config=Join-Path $pathLine.Substring(5) 'config.ini'
-    $values=@{'hw.lcd.width'='1280';'hw.lcd.height'='720';'hw.lcd.density'='160';'hw.ramSize'='2048';'hw.cpu.ncore'='2';'hw.keyboard'='yes';'hw.gpu.enabled'='yes';'hw.gpu.mode'='host';'showDeviceFrame'='no';'hw.initialOrientation'='landscape'}
+    $values=@{'hw.lcd.width'='1280';'hw.lcd.height'='720';'hw.lcd.density'='160';'hw.ramSize'='2048';'hw.cpu.ncore'=([string][Math]::Min(4, [Environment]::ProcessorCount));'hw.keyboard'='yes';'hw.gpu.enabled'='yes';'hw.gpu.mode'='host';'showDeviceFrame'='no';'hw.initialOrientation'='landscape'}
     $lines=@(Get-Content -LiteralPath $config -Encoding UTF8)
     foreach($key in $values.Keys){$lines=@($lines | Where-Object {$_ -notmatch ('^'+[regex]::Escape($key)+'\s*=')});$lines+="$key = $($values[$key])"}
     [IO.File]::WriteAllLines($config,[string[]]$lines,(New-Object Text.UTF8Encoding($false)))

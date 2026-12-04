@@ -12,7 +12,6 @@ using UnityEngine.Rendering.Universal;
 
 public sealed class VFXBenchmark : MonoBehaviour
 {
-    public GameObject fruitPCVR, fruitQuest, explosionPCVR, explosionQuest;
     public string assetSignature;
     private const double Warmup = 15, Measurement = 20;
     private const int Seed = 8417;
@@ -34,12 +33,13 @@ public sealed class VFXBenchmark : MonoBehaviour
     }
     private readonly List<Projectile> projectiles = new List<Projectile>();
     private readonly List<Piece> pieces = new List<Piece>();
-    private readonly List<ParticleSystem[]> effects = new List<ParticleSystem[]>();
+    private EffectPool effectPool;
+    private AddressableEffects addressableEffects;
     private readonly List<Frame> frames = new List<Frame>();
     private readonly List<Pass> passes = new List<Pass>();
     private Camera view;
     private GameObject[] fruits;
-    private GameObject bomb, inactiveEffects;
+    private GameObject bomb;
     private Material cutMaterial;
     private TMPro.TMP_Text scoreText, timerText;
     private bool running, quest, complete;
@@ -116,6 +116,9 @@ public sealed class VFXBenchmark : MonoBehaviour
                 status = "Preparation " + Variant;
                 yield return SceneManager.LoadSceneAsync(0);
                 yield return null;
+                addressableEffects = AddressableEffects.ForScene(SceneManager.GetActiveScene());
+                yield return addressableEffects.SelectVariant(quest);
+                if (!addressableEffects.IsReady) { failure = addressableEffects.Error; break; }
                 PrepareScene();
                 if (failure != null) break;
                 frames.Clear(); wave = eventId = score = fruitCuts = bombCuts = 0;
@@ -150,6 +153,9 @@ public sealed class VFXBenchmark : MonoBehaviour
                 quest = buildComparison ? Mobile : variant == 1;
                 yield return SceneManager.LoadSceneAsync(0);
                 yield return null;
+                addressableEffects = AddressableEffects.ForScene(SceneManager.GetActiveScene());
+                yield return addressableEffects.SelectVariant(quest);
+                if (!addressableEffects.IsReady) { failure = addressableEffects.Error; break; }
                 PrepareScene();
                 if (failure != null) break;
                 eventId = score = 0;
@@ -161,9 +167,7 @@ public sealed class VFXBenchmark : MonoBehaviour
                 explosive.target.transform.position = view.transform.TransformPoint(new Vector3(0.55f, -0.1f, 2.7f));
                 Cut(fruit); Cut(explosive);
                 Time.timeScale = 0;
-                foreach (var systems in effects)
-                    foreach (var ps in systems)
-                        if (ps != null && ps.transform.parent == null) ps.Simulate(0.18f, true, true, true);
+                foreach (var effect in effectPool.ActiveEffects) effect.Simulate(0.18f);
                 status = "Effets " + Variant + " — meme instant de simulation (0,18 s)";
                 yield return new WaitForEndOfFrame();
                 string imagePath = Path.Combine(output, (buildComparison ? (Mobile ? "Android" : "Windows") : Variant) + ".png");
@@ -189,7 +193,7 @@ public sealed class VFXBenchmark : MonoBehaviour
 
     private void PrepareScene()
     {
-        projectiles.Clear(); pieces.Clear(); effects.Clear();
+        projectiles.Clear(); pieces.Clear();
         Time.timeScale = 1;
         var source = FindObjectsByType<FruitSpawnerManager>(FindObjectsInactive.Include)
             .FirstOrDefault(s => s.bombPrefab != null && s.fruitPrefabs.Length > 0);
@@ -205,7 +209,8 @@ public sealed class VFXBenchmark : MonoBehaviour
         scoreText = manager != null ? manager.scoreText : null;
         timerText = manager != null ? manager.timerText : null;
         foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-            if (behaviour != this && !(behaviour is TMPro.TMP_Text) && !(behaviour is UniversalAdditionalCameraData))
+            if (behaviour != this && !(behaviour is TMPro.TMP_Text) && !(behaviour is UniversalAdditionalCameraData)
+                && !(behaviour is EffectPool) && !(behaviour is ReusableEffect))
                 behaviour.enabled = false;
         foreach (var animator in FindObjectsByType<Animator>()) animator.enabled = false;
         foreach (var body in FindObjectsByType<Rigidbody>()) body.isKinematic = true;
@@ -213,8 +218,7 @@ public sealed class VFXBenchmark : MonoBehaviour
         view.transform.SetPositionAndRotation(new Vector3(0, 2.4f, 0.5f), Quaternion.identity);
         view.fieldOfView = 60;
         view.allowDynamicResolution = false;
-        inactiveEffects = new GameObject("Preparation des effets");
-        inactiveEffects.SetActive(false);
+        effectPool = EffectPool.ForScene(SceneManager.GetActiveScene());
         if (scoreText != null) scoreText.text = "Score : 0";
     }
 
@@ -258,12 +262,8 @@ public sealed class VFXBenchmark : MonoBehaviour
         if (time >= Warmup && lastFrame - passStart >= Warmup)
         {
             int particles = 0;
-            for (int i = effects.Count - 1; i >= 0; i--)
-            {
-                bool alive = false;
-                foreach (var ps in effects[i]) if (ps != null) { particles += ps.particleCount; alive = true; }
-                if (!alive) effects.RemoveAt(i);
-            }
+            foreach (var effect in effectPool.ActiveEffects)
+                foreach (var system in effect.Systems) particles += system.particleCount;
             frames.Add(new Frame { time = time - Warmup, ms = (now - lastFrame) * 1000,
                 cpu = 0, gpu = 0, particles = particles, focused = Application.isFocused });
         }
@@ -299,26 +299,9 @@ public sealed class VFXBenchmark : MonoBehaviour
                 AddPiece(hull.CreateLowerHull(target, cutMaterial), point, new Vector3(0.3f, 0.1f, 0));
             }
         }
-        var prefab = item.bomb ? (quest ? explosionQuest : explosionPCVR) : (quest ? fruitQuest : fruitPCVR);
-        var effect = Instantiate(prefab, inactiveEffects.transform);
-        effect.transform.SetPositionAndRotation(point, Quaternion.identity);
-        var systems = effect.GetComponentsInChildren<ParticleSystem>(true);
-        for (int i = 0; i < systems.Length; i++)
-        {
-            systems[i].useAutoRandomSeed = false;
-            systems[i].randomSeed = (uint)(Seed + eventId * 101 + i);
-        }
-        if (!item.bomb && systems.Length > 0)
-        {
-            var material = target.GetComponent<Renderer>()?.sharedMaterial;
-            var main = systems[0].main;
-            if (material != null && material.HasProperty("_BaseColor")) main.startColor = material.GetColor("_BaseColor");
-            else if (material != null && material.HasProperty("_Color")) main.startColor = material.GetColor("_Color");
-        }
-        effect.transform.SetParent(null, true);
-        foreach (var system in systems) if (system.transform == effect.transform) system.Play(true);
-        effects.Add(systems);
-        if (!item.bomb) Destroy(effect, 2f);
+        Color? color = item.bomb ? null : EffectPool.ReadColor(target.GetComponent<Renderer>());
+        if (item.bomb) addressableEffects.PlayExplosion(point, Quaternion.identity, (uint)(Seed + eventId * 101));
+        else addressableEffects.PlayFruit(point, Quaternion.identity, color, (uint)(Seed + eventId * 101));
         eventId++;
         score = Math.Max(0, score + (item.bomb ? -3 : 1));
         if (scoreText != null) scoreText.text = "Score : " + score;
@@ -327,7 +310,9 @@ public sealed class VFXBenchmark : MonoBehaviour
 
     private void AddPiece(GameObject target, Vector3 position, Vector3 velocity)
     {
-        if (target != null) pieces.Add(new Piece { target = target, position = target.transform.position,
+        if (target == null) return;
+        SliceFragment.Track(target);
+        pieces.Add(new Piece { target = target, position = target.transform.position,
             velocity = velocity, born = Time.realtimeSinceStartupAsDouble - passStart });
     }
 
