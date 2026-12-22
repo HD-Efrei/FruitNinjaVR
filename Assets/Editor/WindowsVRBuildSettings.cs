@@ -5,6 +5,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Android;
 using UnityEditor.XR.Management;
+using UnityEngine.Rendering;
 using UnityEngine.XR.Management;
 
 [InitializeOnLoad]
@@ -41,6 +42,13 @@ internal sealed class WindowsVRBuildSettings : IPreprocessBuildWithReport, IPost
             string bootConfig = Path.Combine(Path.GetDirectoryName(report.summary.outputPath),
                 Path.GetFileNameWithoutExtension(report.summary.outputPath) + "_Data", "boot.config");
             StripNativePreinit(bootConfig);
+            if (!PlayerSettings.graphicsJobs &&
+                PlayerSettings.GetGraphicsAPIs(report.summary.platform).FirstOrDefault() == GraphicsDeviceType.Direct3D11)
+            {
+                File.WriteAllLines(bootConfig, File.ReadAllLines(bootConfig)
+                    .Where(line => !line.StartsWith("gfx-threading-mode=") && !line.StartsWith("gfx-enable-gfx-jobs="))
+                    .Append("gfx-threading-mode=2"));
+            }
         }
         Restore();
     }

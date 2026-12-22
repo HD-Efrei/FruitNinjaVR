@@ -49,10 +49,10 @@ internal static class VFXBenchmarkBuild
     {
         bool previousStats = PlayerSettings.enableFrameTimingStats;
         var previousTarget = (BuildTarget)SessionState.GetInt(TargetKey, (int)BuildTarget.StandaloneWindows64);
-        bool previousVariants = EffectAddressablesBuild.IncludeBothVariants;
+        bool previousVariants = PlatformAddressablesBuild.IncludeBothVariants;
         try
         {
-            EffectAddressablesBuild.IncludeBothVariants = true;
+            PlatformAddressablesBuild.IncludeBothVariants = true;
             CreateScene();
             PlayerSettings.enableFrameTimingStats = false;
             string output = Path.GetFullPath("Builds/ComparaisonVFX/FruitNinjaVFXComparison.exe");
@@ -68,8 +68,8 @@ internal static class VFXBenchmarkBuild
         }
         finally
         {
-            EffectAddressablesBuild.IncludeBothVariants = previousVariants;
-            EffectAddressablesBuild.Configure(EditorUserBuildSettings.activeBuildTarget);
+            PlatformAddressablesBuild.IncludeBothVariants = previousVariants;
+            PlatformAddressablesBuild.Configure(EditorUserBuildSettings.activeBuildTarget);
             PlayerSettings.enableFrameTimingStats = previousStats;
             AssetDatabase.SaveAssets();
             if (previousTarget != BuildTarget.StandaloneWindows64)

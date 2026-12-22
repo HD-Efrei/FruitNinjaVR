@@ -33,13 +33,17 @@ Dans **Tools > Simulation VR**, choisir **Clavier Unity** ou **Casque reel**, pu
 
 Couper le fruit Start pour demarrer, les fruits pour marquer et eviter les bombes.
 
-## Effets Addressables
+## Effets et sabres Addressables
 
 Le package Addressables **5.0.0** est configure avec les groupes `FX_PCVR` et `FX_Quest`, contenant les variantes du jus de fruit et de l'explosion. Le jeu charge leurs prefabs avant de preparer les pools : `FX/PCVR/FruitJuice` et `FX/PCVR/Explosion` sur Windows, `FX/Quest/FruitJuice` et `FX/Quest/Explosion` sur Android.
 
 Dans l'editeur, le mode Addressables **Use Asset Database** permet de jouer sans generer les bundles. Les builds generent automatiquement le contenu local de leur plateforme. **Tools > Addressables** permet aussi de configurer les groupes et de generer ce contenu separement. Le build special de comparaison VFX contient les deux variantes.
 
 Les ressources restent chargees entre les parties. Elles sont liberees a la sortie de la scene, apres la destruction des clones actifs et inactifs. Si le chargement echoue, un message propose de reessayer ; les coupes attendent que les effets soient disponibles.
+
+Les groupes `Weapons_PCVR` et `Weapons_Quest` contiennent les variantes du sabre, aux adresses `Weapons/PCVR/Sabre` et `Weapons/Quest/Sabre`. Les deux controleurs instancient la variante chargee par `AddressableSword`. Les prefabs partagent la meme base de coupe et de collision. La version PCVR utilise 1 072 triangles et le materiau detaille d'origine ; la version Quest utilise 237 triangles, Simple Lit et une texture de base limitee a 512 pixels sur Android, sans les cartes normales et de masque du materiau PCVR.
+
+`PlatformAddressablesBuild` regle explicitement `IncludeInBuild` pour les groupes de chaque plateforme ; leur nom n'effectue aucun filtrage. Les variantes non retenues sont exclues des bundles de distribution. A l'execution, seuls les prefabs demandes et leurs dependances sont charges : la geometrie de collision commune reste necessaire sur les deux plateformes. Les handles des sabres restent conserves tant que leurs clones existent, y compris lorsque les controleurs sont inactifs.
 
 ## Comparer et generer les builds
 

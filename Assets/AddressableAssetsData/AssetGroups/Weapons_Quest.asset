@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Weapons_Quest
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Weapons_Quest
+  m_GUID: 30ab65c57d6aceb4b9a5fff5677decdc
+  m_SerializeEntries:
+  - m_GUID: 7642229afe6d4904a97872a3f864b20b
+    m_Address: Weapons/Quest/Sabre
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Sabre
+    - Weapons_Quest
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 5fefe4dc3100e234b83ec3848c23a790, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 010f04f211ee0344f9955217b3cd62ff, type: 2}
+    - {fileID: 11400000, guid: 1dccab75053dd864aa92f061e1ec8b28, type: 2}
+    m_SchemaDisplayOrder:
+    - Weapons_Quest_BundledAssetGroupSchema
+    - Weapons_Quest_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

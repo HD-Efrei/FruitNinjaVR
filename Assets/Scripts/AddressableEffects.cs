@@ -61,6 +61,7 @@ public sealed class AddressableEffects : MonoBehaviour
 
     private IEnumerator Load(string fruitKey, string explosionKey, string variant)
     {
+        enabled = true;
         IsLoading = true;
         IsReady = false;
         Variant = variant;
@@ -102,6 +103,7 @@ public sealed class AddressableEffects : MonoBehaviour
             yield break;
         }
         IsReady = true;
+        enabled = false;
         Debug.Log("FX_ADDRESSABLES_READY variant=" + variant + " fruit=" + fruitKey + " explosion=" + explosionKey);
     }
 

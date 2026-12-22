@@ -64,6 +64,8 @@ MonoBehaviour:
   m_BuildAddressablesWithPlayerBuild: 1
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
+  - {fileID: 11400000, guid: 9ea1b7967a27b2c44af37e74a7fa2b29, type: 2}
+  - {fileID: 11400000, guid: d47d24756d987484790431c6a7c5dc8e, type: 2}
   - {fileID: 11400000, guid: 9aa75e12473e10740befb7670c8f38c7, type: 2}
   - {fileID: 11400000, guid: b19665246b331834dbe9742679dbe37a, type: 2}
   m_BuildSettings:
@@ -109,6 +111,9 @@ MonoBehaviour:
     - FruitJuice
     - Explosion
     - FX_Quest
+    - Weapons_PCVR
+    - Sabre
+    - Weapons_Quest
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: e66c0a687256935468e01276b4068670, type: 2}

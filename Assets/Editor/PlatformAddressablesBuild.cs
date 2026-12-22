@@ -7,7 +7,7 @@ using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEditor.Build;
 using UnityEngine;
 
-public sealed class EffectAddressablesBuild : BuildPlayerProcessor, IActiveBuildTargetChanged
+public sealed class PlatformAddressablesBuild : BuildPlayerProcessor, IActiveBuildTargetChanged
 {
     internal static bool IncludeBothVariants;
     public override int callbackOrder => -2000;
@@ -23,7 +23,7 @@ public sealed class EffectAddressablesBuild : BuildPlayerProcessor, IActiveBuild
         EditorApplication.delayCall += () => Configure(newTarget);
     }
 
-    [MenuItem("Tools/Addressables/Configurer les effets")]
+    [MenuItem("Tools/Addressables/Configurer les variantes")]
     public static void ConfigureActive() => Configure(EditorUserBuildSettings.activeBuildTarget);
 
     public static void Configure(BuildTarget target)
@@ -31,16 +31,22 @@ public sealed class EffectAddressablesBuild : BuildPlayerProcessor, IActiveBuild
         var settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
         var pcvr = ConfigureGroup(settings, "FX_PCVR", false);
         var quest = ConfigureGroup(settings, "FX_Quest", true);
+        var swordPCVR = ConfigureSwords(settings, false);
+        var swordQuest = ConfigureSwords(settings, true);
         var oldDefault = settings.DefaultGroup;
         settings.DefaultGroup = target == BuildTarget.Android ? quest : pcvr;
         if (oldDefault != null && oldDefault.Name == "Default Local Group" && oldDefault.entries.Count == 0)
             settings.RemoveGroup(oldDefault);
         pcvr.IncludeInBuild = target != BuildTarget.Android || IncludeBothVariants;
         quest.IncludeInBuild = target == BuildTarget.Android || IncludeBothVariants;
+        swordPCVR.IncludeInBuild = target != BuildTarget.Android;
+        swordQuest.IncludeInBuild = target == BuildTarget.Android;
         settings.BuildAddressablesWithPlayerBuild = AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
         EditorUtility.SetDirty(settings);
         EditorUtility.SetDirty(pcvr);
         EditorUtility.SetDirty(quest);
+        EditorUtility.SetDirty(swordPCVR);
+        EditorUtility.SetDirty(swordQuest);
         AssetDatabase.SaveAssets();
     }
 
@@ -60,11 +66,27 @@ public sealed class EffectAddressablesBuild : BuildPlayerProcessor, IActiveBuild
         return group;
     }
 
+    private static AddressableAssetGroup ConfigureSwords(AddressableAssetSettings settings, bool quest)
+    {
+        string variant = quest ? "Quest" : "PCVR";
+        string name = "Weapons_" + variant;
+        var group = settings.FindGroup(name) ?? settings.CreateGroup(name, false, false, true, null,
+            typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+        var schema = group.GetSchema<BundledAssetGroupSchema>();
+        schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
+        schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
+        schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+        AddEntry(settings, group, "Assets/Prefab/Weapons/" + variant + "/Sabre_" + variant + ".prefab",
+            AddressableSword.Address(quest), "Sabre");
+        EditorUtility.SetDirty(schema);
+        return group;
+    }
+
     private static void AddEntry(AddressableAssetSettings settings, AddressableAssetGroup group,
         string path, string address, string type)
     {
         string guid = AssetDatabase.AssetPathToGUID(path);
-        if (string.IsNullOrEmpty(guid)) throw new InvalidOperationException("Prefab FX absent : " + path);
+        if (string.IsNullOrEmpty(guid)) throw new InvalidOperationException("Prefab Addressable absent : " + path);
         var entry = settings.CreateOrMoveEntry(guid, group);
         entry.SetAddress(address);
         entry.SetLabel(group.Name, true, true);
@@ -78,6 +100,6 @@ public sealed class EffectAddressablesBuild : BuildPlayerProcessor, IActiveBuild
         AddressableAssetSettings.CleanPlayerContent();
         AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
         if (!string.IsNullOrEmpty(result.Error)) throw new BuildFailedException(result.Error);
-        Debug.Log("FX_ADDRESSABLES_BUILD target=" + EditorUserBuildSettings.activeBuildTarget + " output=" + result.OutputPath);
+        Debug.Log("ADDRESSABLES_BUILD target=" + EditorUserBuildSettings.activeBuildTarget + " output=" + result.OutputPath);
     }
 }

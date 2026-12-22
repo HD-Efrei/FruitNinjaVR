@@ -215,6 +215,9 @@ public sealed class WindowsVRMenu : MonoBehaviour
             return;
         }
 
+#if UNITY_STANDALONE_WIN
+        QualitySettings.vSyncCount = 1;
+#endif
         ClearRuntimeOverrides();
         foreach (var origin in FindObjectsByType<XROrigin>())
         {

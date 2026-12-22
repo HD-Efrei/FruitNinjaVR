@@ -20,6 +20,8 @@
 # Local notes, reports and test evidence
 /Prive/
 /Docs/
+/Resultats/
+/[Pp]rofilerCaptures/
 /ServerData/
 
 # Unity recovery copies; keep the actual scenes in Assets/Scenes
