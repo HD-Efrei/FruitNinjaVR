@@ -4,7 +4,7 @@ Unity **6000.4.2f1**, pipeline **URP**. Scene de demarrage : `Assets/Scenes/Samp
 
 ## Lancer le projet
 
-Installer Unity avec **Android Build Support**, **OpenJDK** et **Android SDK & NDK Tools**, puis double-cliquer sur **TesterProjet.cmd** :
+Sous Windows, installer Unity 6000.4.2f1 et double-cliquer sur **TesterProjet.cmd**. Pour Android et Quest, ajouter à Unity les modules **Android Build Support**, **OpenJDK** et **Android SDK & NDK Tools**.
 
 - **Windows** : menu clavier/souris ou casque PCVR.
 - **Android sur PC** : installation et lancement de l'APK de simulation dans un emulateur.
@@ -23,6 +23,8 @@ Pour le Quest, activer le mode developpeur et autoriser le debogage USB. Le mode
 Ajouter le dossier du projet dans Unity Hub, attendre l'import des packages et ouvrir `SampleScene`. Conserver `Assets` avec les fichiers `.meta`, `Packages` et `ProjectSettings`.
 
 Dans **Tools > Simulation VR**, choisir **Clavier Unity** ou **Casque reel**, puis lancer **Play**.
+
+Pour vérifier les ajouts de la Part 2, utiliser la zone **Test fruit** pour essayer le fruit normal (+1), le bonus (+5) et la bombe (−3). En mode Play, la hiérarchie permet d'observer les pools `Pool_…` et `EffectPools` pendant une partie et au retour au menu. Les journaux du build indiquent la variante chargée avec `FX_ADDRESSABLES_READY` et `SWORD_ADDRESSABLES_READY`.
 
 ## Commandes
 
@@ -49,7 +51,9 @@ Les groupes `Weapons_PCVR` et `Weapons_Quest` contiennent les variantes du sabre
 
 Fermer Unity, puis double-cliquer sur **Comparaison builds/LancerComparaison.cmd**. Le [comparateur](<Comparaison builds/README.md>) mesure Windows natif et trois profils de ressources Android emules. Ses resultats restent locaux et ne predisent pas les performances d'un Quest.
 
-Dans Unity, utiliser **Tools > Livrables** pour generer Windows ou Android. Avec Unity ferme :
+Pour refaire la comparaison **Part 1 / Part 2** du TP, activer **Development Build** pour chaque build Windows, puis connecter **Unity Profiler** au jeu lancé. La version Part 1 est disponible au commit `82c8c0c`. Mesurer trois parties de 30 secondes par version sur le même PC, avec les mêmes réglages et un scénario identique après le chargement initial.
+
+Dans Unity, utiliser **Tools > Livrables** pour générer Windows ou Android, y compris après une mise à jour des sources si un ancien build local existe déjà. Avec Unity fermé :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\GenererLivrables.ps1
